@@ -164,7 +164,20 @@
     .hero{gap:16px;padding-top:0} .hero h1{font-size:2.1rem;margin-bottom:10px} .hero p{font-size:1rem;margin-bottom:16px}
     .hero .btn{padding:12px 24px} .hero .pic{max-width:230px}
   }
+  /* usability pass */
+  input:not([type=radio]):not([type=checkbox]),select,textarea{border-color:#8a8791}
+  #role,#q{border-color:#8a8791}
+  footer :focus-visible,.cta :focus-visible{outline-color:#fff}
+  .skip{position:absolute;left:-999px} .skip:focus{left:8px;top:8px;z-index:6;background:#fff;padding:10px 14px;border-radius:8px}
+  h1:focus{outline:none}
+  #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;margin:0;z-index:5;background:var(--ink);color:#fff;box-shadow:0 8px 24px #0003}
+  #toast:empty{display:block;opacity:0;pointer-events:none;padding:0} /* stays in the accessibility tree so messages are announced */
+  .badge{display:inline-block} .badge::first-letter{text-transform:uppercase}
+  article form[data-do=checkin] input,article form[data-do=update] input,article form[data-do=complain] input{flex:1 1 180px;min-width:0}
+  article details form[data-do=move]{margin-bottom:4px}
+  @media (max-width:899px){header{position:static} h2,.catbar{scroll-margin-top:12px} nav{z-index:4}}
 </style>
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
 <header>
   <button class="logo" data-tab="Home"><img src="logo.svg" alt="" width="38" height="35">PawHome</button>
   <div class="place">Mumbai</div>
@@ -172,7 +185,8 @@
   <nav aria-label="Main"></nav>
   <input type="search" id="q" placeholder="Search for a service" aria-label="Search for a service">
 </header>
-<main></main>
+<p id="toast" role="status"></p>
+<main id="main" tabindex="-1"></main>
 <footer>
   <div class="cols">
     <div><div class="logo"><img src="logo.svg" alt="" width="38" height="35">PawHome</div><p>Pet care that comes home to you, at a fixed price.</p></div>
@@ -204,7 +218,7 @@ const PROVIDERS = {asha:['Asha',['walk','sit']], ravi:['Ravi',['groom']],
                    meera:['Meera',['groom','walk','sit']], imran:['Imran',['train','walk']],
                    nair:['Dr. Nair',['vet']]};
 // photo from img/<name>.jpg; the emoji shows through if the file is missing
-const pic = (name, icon) => `<div class="pic" aria-hidden="true">${icon}<img src="img/${name}.jpg" alt="" onerror="this.remove()"></div>`;
+const pic = (name, icon) => `<div class="pic" aria-hidden="true">${icon}<img src="img/${name}.jpg" alt=""${name==='hero'?'':' loading="lazy"'} onerror="this.remove()"></div>`;
 // ponytail: keyword match on the free-text breed and hand-written lists; have a vet review before a real pilot
 // [match, why, services, [product, sample price]]  First match wins, so cats come first and the last row catches the rest.
 const BREEDS = [
@@ -241,20 +255,22 @@ const options = (obj, sel) => Object.entries(obj).map(([k,v]) => `<option value=
 const slotInputs = (date, time) => `<label>Date<input type="date" name="date" min="${today()}" value="${date}" required></label>
   <label>Time<select name="time">${SLOTS.map(s=>`<option${s===time?' selected':''}>${s}</option>`).join('')}</select></label>`;
 const nice = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'});
-const updates = b => b.updates.length ? `<ul>${b.updates.map(u=>`<li><small>${u.at}</small> ${esc(u.text)}</li>`).join('')}</ul>` : '';
+const longDate = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+const when = at => `${nice(at.slice(0,10))}, ${at.slice(11)}`;
+const updates = b => b.updates.length ? `<ul>${b.updates.map(u=>`<li><small>${when(u.at)}</small> ${esc(u.text)}</li>`).join('')}</ul>` : '';
 const head = b => `<span class="badge">${b.status}</span><h3>${b.items.map(k=>SERVICES[k][0]).join(' + ')}</h3>
   <small>${esc(b.pet)} · ${nice(b.date)}, ${b.time} · ${esc(PROVIDERS[b.provider][0])}</small>`;
 const empty = (text, button='Browse services', to='Home') => `<article class="empty"><p>${text}</p><button data-tab="${to}">${button}</button></article>`;
 const rating = p => { const r = db.bookings.filter(b=>b.provider===p && b.stars); 
   return r.length ? `★ ${(r.reduce((n,b)=>n+b.stars,0)/r.length).toFixed(1)} (${r.length})` : 'New'; };
 const serviceList = () => {
-  const found = Object.entries(SERVICES).filter(([,v]) => query ? v[0].toLowerCase().includes(query.toLowerCase()) : v[3]===cat);
-  return found.map(([k]) => card(k)).join('') || '<p>No matching service.</p>';
+  const found = Object.entries(SERVICES).filter(([,v]) => query ? `${v[0]} ${CATEGORIES[v[3]] || 'product'}`.toLowerCase().includes(query.trim().toLowerCase()) : v[3]===cat);
+  return found.map(([k]) => card(k)).join('') || '<p>Nothing matches. Try "bath", "walk" or "vet".</p>';
 };
 const card = k => { const [n,price,min,c] = SERVICES[k], added = db.cart.includes(k);
   return `<article class="service">${c==='shop' ? `<div class="pic" aria-hidden="true">${icon('bag')}</div>` : pic(PHOTO[k] || k, icon(c))}
     <div class="body"><b>${n}</b><br><small>${!min ? 'Delivered at your visit' : min<60 ? min+' min' : min/60+' hr'}</small>
-    <div class="row"><span class="price">₹${price}</span><button data-do="${added?'remove':'add'}" data-id="${k}"${added?'':' class="alt"'} aria-label="${added?'Remove':'Add'} ${n}">${added?'Remove':'Add'}</button></div></div></article>`; };
+    <div class="row"><span class="price">₹${price}</span><button data-do="${added?'remove':'add'}" data-id="${k}"${added?' class="alt"':''} aria-label="${added?'Remove':'Add'} ${n}">${added?'Remove':'Add'}</button></div></div></article>`; };
 const recommended = () => db.pets.filter(p => p.breed?.trim()).map(p => { const [, why, services, products] = advice(p.breed);
   return `<h2>Recommended for ${esc(p.name)}</h2><small>${esc(p.breed)}: ${why}. General guidance, ask your vet.</small>
     <div class="cards">${services.map(card).join('')}</div><b>Products that may help</b>
@@ -286,10 +302,10 @@ const orders = () => db.bookings.filter(b => b.status !== 'cancelled' && goods(b
 const shared = () => db.pets.map((p,i) => [p,i]).filter(([p]) => p.share);
 const jobCard = b => `<article>${head(b)}<br>${esc(b.address)} · ${b.provider===VET ? 'Fee' : 'You earn'} ₹${payout(total(b.items.filter(isService)))}
   ${goods(b).length ? `<p class="alert">Bring: ${names(goods(b))} · ${ORDER[b.order || 'new']}</p>` : ''}
-  ${b.status==='booked' ? `<form data-do="checkin" data-id="${b.id}"><input name="code" inputmode="numeric" placeholder="Owner's check-in code" aria-label="Check-in code" required><button>Check in</button></form>`
+  ${b.status==='booked' ? `<form data-do="checkin" data-id="${b.id}"><input name="code" inputmode="numeric" placeholder="Check-in code" aria-label="Check-in code" required><button>Check in</button></form>`
     : `${updates(b)}<form data-do="update" data-id="${b.id}"><input name="text" placeholder="Live update for owner" aria-label="Live update" required><button>Send</button>
        <button type="button" data-do="finish" data-id="${b.id}">Finish visit</button></form>`}</article>`;
-const vetNotes = p => p.vetNotes?.length ? `<ul>${p.vetNotes.map(n => `<li><small>${n.at}</small> ${esc(n.text)}</li>`).join('')}</ul>` : '<p>No vet notes yet.</p>';
+const vetNotes = p => p.vetNotes?.length ? `<ul>${p.vetNotes.map(n => `<li><small>${when(n.at)}</small> ${esc(n.text)}</li>`).join('')}</ul>` : '<p>No vet notes yet.</p>';
 const referrals = () => db.pets.filter(p => p.referrals?.length).map(p => `<h2>Your vet suggests for ${esc(p.name)}</h2><div class="cards">${p.referrals.map(card).join('')}</div>`).join('');
 const network = () => `<div class="steps">${[
   ['user','Pet owner','Books care, keeps the pet record, buys products.',`${db.pets.length} pet(s) · ${db.bookings.filter(open).length} open visit(s)`,'Home'],
@@ -297,6 +313,8 @@ const network = () => `<div class="steps">${[
   ['vet','Vet clinic','Sees shared records, adds notes, suggests care.',`${shared().length} shared record(s)`,'Clinic'],
   ['bag','Shop partner','Packs products and hands them to the caregiver.',`${orders().filter(b=>b.order!=='handed').length} order(s) to hand over`,'Orders']]
   .map(([ic,n,what,count,to]) => `<article><div class="avatar">${icon(ic)}</div><h3>${n}</h3><small>${what}</small><p><b>${count}</b></p><button class="alt" data-tab="${to}" aria-label="Open ${n} view">Open</button></article>`).join('')}</div>`;
+const at = b => `${b.date} ${b.time}`;
+const byUrgency = list => [...list].sort((a,b) => open(b) - open(a) || (open(a) ? at(a).localeCompare(at(b)) : at(b).localeCompare(at(a))));
 const views = {
   'Home': () => `${query ? '' : `<section class="hero">
       <div><h1>Pet care that comes home to you</h1><p>Fixed prices, live updates and one record for your pet.</p><a class="btn" href="#services">Book a visit</a>
@@ -308,7 +326,7 @@ const views = {
     ${db.cart.length ? `<article class="cart row"><b>${db.cart.length} item(s) · ₹${total(db.cart)}</b><button data-tab="Cart">View cart</button></article>` : ''}`,
   'Cart': () => {
     if (!db.cart.length) return empty('Your cart is empty.');
-    const lines = db.cart.map(k=>`<div class="row line"><span>${SERVICES[k][0]}<br><small>${isService(k) ? SERVICES[k][2]+' min' : 'Delivered at your visit'} · ₹${SERVICES[k][1]}</small></span><button type="button" class="alt" data-do="remove" data-id="${k}" aria-label="Remove ${SERVICES[k][0]}">Remove</button></div>`).join('');
+    const lines = db.cart.map(k=>`<div class="row line"><span>${SERVICES[k][0]}<br><small>${isService(k) ? SERVICES[k][2]+' min' : 'Delivered at your visit'} · ₹${SERVICES[k][1]}</small></span><button type="button" class="alt" data-do="remove" data-id="${k}" aria-label="Remove ${SERVICES[k][0]}">Remove</button></div>`).join('') + `<div class="row line"><b>Total, pay after the visit</b><b>₹${total(db.cart)}</b></div>`;
     const block = (text, button='') => `<article>${lines}</article><p>${text}</p>${button}`;
     if (!db.cart.some(isService)) return block('Products are delivered at a visit. Add a service to continue.', '<button data-tab="Home">Choose a service</button>');
     const who = able(db.cart);
@@ -323,18 +341,18 @@ const views = {
     const body = [
       () => `<h2>Who is this visit for?</h2><div class="choices">${db.pets.map(p=>radio('pet', p.name, `<b>${esc(p.name)}</b><small>${esc(p.breed || 'Breed not added')}</small>`, 'choice')).join('')}</div><article>${lines}</article>`,
       () => `<h2>Choose a caregiver</h2><div class="choices one">${who.map(p=>radio('provider', p, `<b>${PROVIDERS[p][0]}</b><small>${PROVIDERS[p][1].map(c=>CATEGORIES[c]).join(', ')} · ${rating(p)}</small>`, 'choice')).join('')}</div>
-        <h2>Pick a day and time</h2><div class="chips days">${days.map(d=>radio('date', d, nice(d))).join('')}</div>
+        <h2>Pick a day and time</h2><div class="chips days">${days.map(d=>radio('date', d, nice(d), 'chip', !SLOTS.some(t=>free(db.bookings, draft.provider, d, t)))).join('')}</div>
         <div class="chips">${SLOTS.map(t=>radio('time', t, t, 'chip', !free(db.bookings, draft.provider, draft.date, t))).join('')}</div>`,
-      () => `<label>Address (flat, society)<input name="address" value="${esc(draft.address)}" required></label>
+      () => `<label>Address (flat, society)<input name="address" autocomplete="street-address" value="${esc(draft.address)}" required></label>
         <article><h3>Review</h3>${[['Pet',esc(draft.pet)],['Caregiver',PROVIDERS[draft.provider][0]],['When',`${nice(draft.date)}, ${draft.time}`],...db.cart.map(k=>[SERVICES[k][0],'₹'+SERVICES[k][1]]),['Total, pay after the visit',`₹${total(db.cart)}`]].map(([a,b])=>`<div class="row line"><span>${a}</span><b>${b}</b></div>`).join('')}</article>`][draft.step]();
     return `${steps}<form data-do="step">${body}<button class="full">${draft.step===2 ? 'Confirm booking' : 'Continue'}</button>
       ${draft.step ? '<button type="button" class="alt full" data-do="back">Back</button>' : ''}</form>`;
   },
-  'My bookings': () => db.bookings.map(b => `<article>${head(b)} · ₹${total(b.items)}
+  'My bookings': () => byUrgency(db.bookings).map(b => `<article>${head(b)} · ₹${total(b.items)}
       ${b.status==='cancelled' ? '' : `<ol class="stepper done">${['Booked','Checked in','Done'].map((n,i)=>`<li class="${i<=['booked','in progress','done'].indexOf(b.status)?'on':''}">${n}</li>`).join('')}</ol>`}
       ${b.status==='booked' ? `<div class="code"><small>Check-in code</small><strong>${b.code}</strong><small>Give it to the provider only at your door.</small></div>
-        <form data-do="move" data-id="${b.id}">${slotInputs(b.date,b.time)}<button>Reschedule</button>
-        <button type="button" class="alt" data-do="cancel" data-id="${b.id}">Cancel booking</button></form>` : ''}
+        <details><summary>Reschedule or cancel</summary><form data-do="move" data-id="${b.id}">${slotInputs(b.date,b.time)}<button>Reschedule</button>
+        <button type="button" class="alt" data-do="cancel" data-id="${b.id}">Cancel booking</button></form></details>` : ''}
       ${goods(b).length && b.status!=='cancelled' ? `<p><span class="badge">Products: ${b.status==='done' ? 'Delivered' : ORDER[b.order || 'new']}</span></p>` : ''}
       ${updates(b)}
       ${b.status==='done' ? (b.stars ? `<p>Your rating: ${'★'.repeat(b.stars)}</p>` :
@@ -342,10 +360,10 @@ const views = {
       ${['done','cancelled'].includes(b.status) ? `<button class="alt" data-do="again" data-id="${b.id}">Book again</button>` : ''}
       ${['in progress','done'].includes(b.status) ? (b.complaint ? `<p>Complaint recorded: ${esc(b.complaint)}</p>` :
         `<form data-do="complain" data-id="${b.id}"><input name="text" placeholder="Something went wrong?" aria-label="Complaint" required><button class="alt">Report</button></form>`) : ''}
-    </article>`).reverse().join('') || empty('No bookings yet.'),
+    </article>`).join('') || empty('No bookings yet.'),
   'My pets': () => {
-    const field = (k,l,p,t='text',req='') => `<label>${l}<input type="${t}" name="${k}" value="${esc(p[k])}" ${req}></label>`;
-    const form = (p,i) => `<form data-do="pet" data-id="${i}">${field('name','Pet name',p,'text','required')}${field('breed','Species and breed',p)}${field('vaccinated','Last vaccination',p,'date')}${field('due','Next vaccination due',p,'date')}${field('vet','Vet name and number',p)}
+    const field = (k,l,p,t='text',extra='') => `<label>${l}<input type="${t}" name="${k}" value="${esc(p[k])}" ${extra}></label>`;
+    const form = (p,i) => `<form data-do="pet" data-id="${i}">${field('name','Pet name',p,'text','required')}${field('breed','Species and breed',p,'text','placeholder="Dog, Labrador"')}${field('vaccinated','Last vaccination',p,'date')}${field('due','Next vaccination due',p,'date')}${field('vet','Vet name and number',p)}
       <label>Health and behaviour notes<textarea name="notes">${esc(p.notes)}</textarea></label>
       <label class="check"><input type="checkbox" name="share"${p.share?' checked':''}> Share this record with the vet clinic</label><button>${i<0?'Add pet':'Save'}</button></form>`;
     return db.pets.map((p,i)=>`<article><div class="who"><div class="avatar" aria-hidden="true">${esc(p.name[0])}</div><div><h2>${esc(p.name)}</h2><small>${esc(p.breed || 'Breed not added')}</small></div></div>
@@ -353,7 +371,7 @@ const views = {
         <details><summary>Record</summary>${form(p,i)}</details>
         <details><summary>Vet notes</summary>${vetNotes(p)}</details>
         <details><summary>Visit history</summary>${db.bookings.filter(b=>b.status==='done' && b.pet===p.name).map(b=>`<article>${head(b)}${updates(b)}</article>`).reverse().join('') || '<p>No completed visits.</p>'}</details></article>`).join('')
-      + `<article><h3>Add a pet</h3>${form({},-1)}</article>`;
+      + (db.pets.length ? `<article><details><summary>Add another pet</summary>${form({},-1)}</details></article>` : `<article><h3>Add a pet</h3>${form({},-1)}</article>`);
   },
   'Jobs': () => { const jobs = db.bookings.filter(b => open(b) && b.provider !== VET);
     const earn = jobs.reduce((n,b) => n + payout(total(b.items.filter(isService))), 0);
@@ -361,14 +379,14 @@ const views = {
       + (jobs.map(jobCard).join('') || '<article class="empty"><p>No open jobs.</p></article>'); },
   'Clinic': () => `<h2>Home visits</h2>${db.bookings.filter(b => open(b) && b.provider===VET).map(jobCard).join('') || '<p>No vet visits booked.</p>'}
     <h2>Shared patient records</h2>${shared().map(([p,i]) => `<article><h3>${esc(p.name)}</h3><small>${esc(p.breed || 'Breed not added')}</small>
-      <p>Last vaccination: ${p.vaccinated || 'not recorded'}<br>Next due: ${p.due || 'not recorded'}<br>Owner's notes: ${esc(p.notes || 'none')}</p>
+      <p>Last vaccination: ${p.vaccinated ? longDate(p.vaccinated) : 'not recorded'}<br>Next due: ${p.due ? longDate(p.due) : 'not recorded'}<br>Owner's notes: ${esc(p.notes || 'none')}</p>
       <details><summary>Vet notes</summary>${vetNotes(p)}</details>
       <form data-do="vetnote" data-id="${i}" class="stack"><label>New note<textarea name="note" required></textarea></label>
         <label>Next vaccination due<input type="date" name="due"></label>
         <label>Suggest a service to the owner<select name="refer"><option value="">None</option>${Object.entries(SERVICES).filter(([,v]) => !['shop','vet'].includes(v[3])).map(([k,v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></label>
         <button>Save to record</button></form></article>`).join('') || '<article class="empty"><p>No owner has shared a record yet.</p></article>'}`,
   'Orders': () => orders().map(b => `<article><span class="badge">${b.status==='done' ? 'Delivered' : ORDER[b.order || 'new']}</span>
-      <h3>${names(goods(b))}</h3><small>For ${esc(b.pet)} · visit ${b.date} at ${b.time} · hand to ${esc(PROVIDERS[b.provider][0])}</small>
+      <h3>${names(goods(b))}</h3><small>For ${esc(b.pet)} · visit ${nice(b.date)}, ${b.time} · hand to ${esc(PROVIDERS[b.provider][0])}</small>
       <p><b>₹${total(goods(b))}</b></p>
       ${open(b) && !b.order ? `<button data-do="pack" data-id="${b.id}">Mark packed</button>` : ''}
       ${open(b) && b.order==='packed' ? `<button data-do="hand" data-id="${b.id}">Handed to caregiver</button>` : ''}</article>`).reverse().join('')
@@ -406,13 +424,13 @@ const actions = {
     if (!free(db.bookings, b.provider, f.date, f.time)) return 'That slot is taken or has passed. Pick another.';
     b.date = f.date; b.time = f.time; return 'Rescheduled.';
   },
-  cancel(f, b) { b.status = 'cancelled'; return 'Booking cancelled.'; },
+  cancel(f, b) { if (!confirm('Cancel this booking?')) return ''; b.status = 'cancelled'; return 'Booking cancelled.'; },
   complain(f, b) { b.complaint = f.text; return 'Complaint saved.'; },
   pet(f, b, i) {
     f.name = f.name.trim(); i = +i;
     if (!f.name || db.pets.some((p,j)=>j!==i && p.name===f.name)) return 'Give each pet a different name.';
     f.share = !!f.share;
-    if (i < 0) db.pets.push(f);
+    if (i < 0) { db.pets.push(f); if (db.cart.length) { draft.pet = f.name; tab = 'Cart'; } }
     else { db.bookings.forEach(x => { if (x.pet===db.pets[i].name) x.pet = f.name; }); db.pets[i] = {...db.pets[i], ...f}; }
     return 'Pet record saved.';
   },
@@ -435,19 +453,44 @@ const actions = {
   finish(f, b) { b.status = 'done'; log(b, 'Visit finished.'); return 'Visit finished.'; },
 };
 
+// Back button and reload: the screen lives in the URL hash
+const TABS = [...new Set(Object.values(ROLES).flatMap(r => r[1]))];
+const slug = t => t==='Home' ? '' : t.toLowerCase().replace(' ','-');
+const fromHash = () => TABS.find(t => slug(t) === location.hash.slice(1)) || 'Home';
+tab = fromHash();
+let shown = tab, toastTimer;
+// re-rendering replaces the buttons, so remember which one had keyboard focus
+function focusKey() {
+  const el = document.activeElement, box = el?.closest('main,nav');
+  if (!box || el === box) return;
+  const d = el.dataset, q = (k,v) => `[${k}="${CSS.escape(v)}"]`;
+  const sel = d.id && ['add','remove'].includes(d.do) ? `[data-do=add]${q('data-id',d.id)},[data-do=remove]${q('data-id',d.id)}`
+    : d.cat ? q('data-cat',d.cat) : d.tab ? q('data-tab',d.tab) : el.name && el.type==='radio' ? q('name',el.name)+q('value',el.value) : '';
+  if (sel) return [box.tagName, sel, [...box.querySelectorAll(sel)].indexOf(el)];
+}
 function render() {
+  const key = focusKey(), moved = tab !== shown;
+  if (moved) { history.pushState(null, '', slug(tab) ? '#'+slug(tab) : location.pathname + location.search); shown = tab; }
   document.querySelector('main').className = tab==='Home' ? '' : 'narrow';
   if (!ROLES[role][1].includes(tab)) role = Object.keys(ROLES).find(r => ROLES[r][1].includes(tab));
   document.getElementById('role').value = role;
   document.getElementById('q').hidden = role !== 'owner';
   document.querySelector('nav').innerHTML = ROLES[role][1].map(t=>`<button data-tab="${t}"${t===tab?' aria-current="page"':''}>${t}${t==='Cart'&&db.cart.length?` (${db.cart.length})`:''}</button>`).join('');
-  document.querySelector('main').innerHTML = `${tab==='Home' ? '' : `<h1 class="title">${tab==='Cart' && db.cart.length ? 'Book a visit' : tab}</h1>`}<p role="status">${msg}</p>${views[tab]()}`;
+  const title = tab==='Cart' && db.cart.length ? 'Book a visit' : tab;
+  document.title = tab==='Home' ? 'PawHome: pet care at home' : `${title} · PawHome`;
+  document.querySelector('main').innerHTML = `${tab==='Home' ? '' : `<h1 class="title" tabindex="-1">${title}</h1>`}${views[tab]()}`;
+  const toast = document.getElementById('toast');
+  if (toast.innerHTML !== msg) { toast.innerHTML = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.innerHTML = '', 6000); }
+  if (moved) document.querySelector('main h1.title')?.focus({preventScroll:true});
+  else if (key) document.querySelector(key[0].toLowerCase()).querySelectorAll(key[1])[key[2]]?.focus({preventScroll:true});
 }
+window.addEventListener('popstate', () => { const t = fromHash(); if (t !== tab) { tab = shown = t; msg = ''; render(); } });
 function run(name, form, id) {
+  document.getElementById('toast').innerHTML = ''; // so a repeated message is announced again
   msg = actions[name](form, db.bookings.find(b => b.id === +id), id);
   save(); render();
 }
-document.addEventListener('submit', e => { e.preventDefault(); run(e.target.dataset.do, Object.fromEntries(new FormData(e.target)), e.target.dataset.id); });
+document.addEventListener('submit', e => { e.preventDefault(); const was = draft.step; run(e.target.dataset.do, Object.fromEntries(new FormData(e.target)), e.target.dataset.id); if (draft.step !== was || tab !== 'Cart' && e.target.dataset.do === 'step') scrollTo({top:0, behavior:'instant'}); });
 document.addEventListener('click', e => {
   const d = (e.target.closest('button') || e.target).dataset;
   if (d.cat) { cat = d.cat; tab = 'Home'; query = ''; document.getElementById('q').value = ''; msg = ''; render();
@@ -460,6 +503,7 @@ document.addEventListener('change', e => {
   const {name, value, type} = e.target;
   if (type !== 'radio' || !(name in draft)) return;
   draft[name] = value;
+  document.querySelectorAll('input[name=date]').forEach(i => { i.disabled = !SLOTS.some(t => free(db.bookings, draft.provider, i.value, t)); });
   document.querySelectorAll('input[name=time]').forEach(i => { i.disabled = !free(db.bookings, draft.provider, draft.date, i.value); if (i.disabled && i.checked) { i.checked = false; draft.time = ''; } });
 });
 document.getElementById('role').innerHTML = Object.entries(ROLES).map(([k,[n]]) => `<option value="${k}">${n}</option>`).join('');
@@ -480,6 +524,7 @@ document.getElementById('demo').onclick = () => {
 };
 
 // self-check
+console.assert(byUrgency([{status:'done',date:'2030-01-03',time:'10:00'},{status:'booked',date:'2030-01-02',time:'10:00'},{status:'booked',date:'2030-01-01',time:'10:00'}]).map(b=>b.date.slice(-1)).join('') === '123', 'booking order broken');
 const sample = [{provider:'asha',date:'2030-01-01',time:'10:00',status:'booked'}];
 console.assert(advice('Persian cat')[1].startsWith('Long') && advice('Dog, Labrador')[2][0]==='bath' && advice('Indie')[1]==='Everyday dog care', 'breed match broken');
 console.assert(total(['bath','Chew toy']) === 848 && able(['bath','Chew toy']).join() === able(['bath']).join() && !isService('Chew toy'), 'product cart broken');
