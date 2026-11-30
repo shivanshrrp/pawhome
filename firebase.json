@@ -1,0 +1,6 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": ["firebase.json", "**/.*", "**/.*/**", "report/**", "index.v*.html", "README.md", "*.log"]
+  }
+}
