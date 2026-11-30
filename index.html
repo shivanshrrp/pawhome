@@ -7,13 +7,13 @@
 <meta name="theme-color" content="#245C45">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Nunito:wght@800;900&display=swap">
 <style>
   /* Botanical (Figma): sage and forest, serif headings, soft 22px cards, pill controls */
-  :root{color-scheme:light;--bg:#f7f5ed;--surface:#fffdf8;--ink:#193c31;--mute:#59665c;--brand:#245c45;--tint:#e3ebd9;--accent:#f2ddad;--line:#dadfd3;--field:#7f8a7c;--serif:'DM Serif Display',Georgia,serif}
+  :root{color-scheme:light;--bg:#f7f5ed;--surface:#fffdf8;--ink:#193c31;--mute:#59665c;--brand:#245c45;--tint:#e3ebd9;--accent:#f2ddad;--line:#dadfd3;--field:#7f8a7c;--display:Nunito,Figtree,system-ui,sans-serif}
   html{scroll-behavior:smooth}
-  body{font:16px/1.5 'DM Sans',system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
-  h1,h2,.logo,.price,.code strong,.stats strong,.avatar{font-family:var(--serif);font-weight:400}
+  body{font:16px/1.5 Figtree,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  h1,h2,.logo,.price,.code strong,.stats strong,.avatar{font-family:var(--display);font-weight:900;letter-spacing:-.015em}
   h1{font-size:clamp(2rem,4.4vw,3rem);line-height:1.15;margin:0 0 16px;text-wrap:balance}
   h2{font-size:1.65rem;line-height:1.25;margin:48px 0 16px;scroll-margin-top:90px;text-wrap:balance}
   h3{margin:8px 0 2px;font-size:1.1rem;line-height:1.35}
@@ -31,7 +31,8 @@
 
   header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;position:sticky;top:0;z-index:2;background:var(--surface);padding:12px max(16px,calc((100% - 1120px)/2))}
   .logo{display:flex;align-items:center;gap:9px;font-size:1.5rem;line-height:1;white-space:nowrap}
-  button.logo{background:none;border:0;padding:0;color:var(--ink);border-radius:6px;font-weight:400}
+  button.logo{background:none;border:0;padding:0;color:var(--ink);border-radius:6px;font-weight:900}
+  .place{color:var(--mute);font-size:.9rem;white-space:nowrap;border-left:1px solid var(--line);padding-left:16px}
   nav{display:flex;gap:4px;margin-inline:auto} nav button{background:none;border:0;color:var(--ink);font-size:.9rem;padding:8px 14px;white-space:nowrap}
   nav button[aria-current]{background:var(--tint);color:var(--brand);font-weight:600}
   #q{width:220px;border-radius:999px;background:var(--bg);font-size:.9rem}
@@ -107,7 +108,7 @@
 
   footer{max-width:none;background:var(--ink);color:#fffdf8;margin-top:56px;padding:48px max(16px,calc((100% - 1120px)/2)) 32px}
   .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:28px} .cols p{color:#bfcdc4} .cols b{display:block;margin-bottom:8px}
-  footer .logo{margin-bottom:6px} footer .logo img{background:var(--surface);border-radius:10px;padding:4px}
+  footer .logo{margin-bottom:6px} footer .logo img{background:#fff;border-radius:10px;padding:4px}
   button.link{display:block;background:none;border:0;color:#bfcdc4;font-weight:400;padding:4px 0;border-radius:0;text-align:left}
   .legal{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-top:1px solid #fff2;margin-top:32px;padding-top:20px} .legal small{color:#bfcdc4}
   .legal button.alt{background:none;border-color:#fff6;color:#fffdf8;font-size:.85rem}
@@ -118,7 +119,7 @@
   #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;margin:0;z-index:5;background:var(--ink);color:#fffdf8;border-radius:14px;padding:10px 18px;box-shadow:0 8px 24px #0003}
   #toast:empty{opacity:0;pointer-events:none;padding:0} /* stays in the accessibility tree so messages are announced */
 
-  @media (max-width:1100px){#q{width:150px} nav button{padding:8px 9px}}
+  @media (max-width:1100px){.place{display:none} #q{width:150px} nav button{padding:8px 9px}}
   @media (max-width:899px){
     header{position:static} h2,.catbar{scroll-margin-top:12px}
     #role{margin-left:auto;min-height:44px} #q{order:1;width:100%;min-height:44px}
@@ -140,6 +141,7 @@
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
 <header>
   <button class="logo" data-tab="Home"><img src="logo.svg" alt="" width="38" height="35">PawHome</button>
+  <div class="place">Mumbai</div>
   <nav aria-label="Main"></nav>
   <input type="search" id="q" placeholder="Search services" aria-label="Search for a service">
   <select id="role" aria-label="Viewing as"></select>
