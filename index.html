@@ -137,6 +137,34 @@
     .title{font-size:2rem}
   }
   @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+  /* liquid glass: real blur only on the floating layer (bars, cart, toast); cards are just translucent, so scrolling stays smooth */
+  :root{--glass:#ffffff8c;--rim:#ffffffd9;--shine:inset 0 1px 0 #fff,inset 0 -1px 0 #ffffff66,0 10px 30px #193c3117;--frost:blur(22px) saturate(180%)}
+  html{background:var(--bg)} body{background:none}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(42vmax 42vmax at 8% 12%,#bfe3b8,transparent 70%),radial-gradient(38vmax 38vmax at 94% 8%,#d3ccff,transparent 70%),radial-gradient(44vmax 44vmax at 85% 88%,#ffd9b8,transparent 70%),radial-gradient(40vmax 40vmax at 10% 95%,#b9e4e0,transparent 70%),var(--bg)}
+  article,.catbar button,.trust,.faq,.hero,.choice>span,button.choice,.chip>span{background:var(--glass);border-color:var(--rim);box-shadow:var(--shine)}
+  .catbar [aria-pressed=true],.choice input:checked+span{background:#e3ebd9d9;border-color:var(--brand)}
+  .chip input:checked+span{background:var(--brand);border-color:var(--brand)}
+  button.alt{background:#245c451c;border-color:var(--rim);box-shadow:inset 0 1px 0 #fff}
+  header,.cart,#toast,nav{-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
+  header{background:var(--glass);border:1px solid var(--rim);box-shadow:var(--shine);border-radius:28px;top:10px;margin:10px auto 0;width:min(1152px,100% - 20px);box-sizing:border-box;padding:10px 16px}
+  header nav{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .cart{background:#ffffffa6} #toast{background:#193c31d9;border:1px solid #fff4}
+  #q,#role{background:#ffffff80}
+  .legal button.alt{background:none;border-color:#fff6;box-shadow:none}
+  @media (max-width:899px){
+    /* a blurred header would trap the fixed bottom bar inside itself, so on phones (where it scrolls away) it only tints */
+    header{-webkit-backdrop-filter:none;backdrop-filter:none}
+    header nav{background:#193c31bf;border:1px solid #fff3;box-shadow:inset 0 1px 0 #fff3,0 10px 30px #0004;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
+    nav button[aria-current]{background:#fffffff0}
+  }
+  @media (prefers-reduced-transparency:reduce){
+    header,header nav,.cart,#toast{-webkit-backdrop-filter:none;backdrop-filter:none}
+    :root{--glass:var(--surface)} .cart{background:var(--surface)} #toast,header nav{background:var(--ink)}
+    @media (min-width:900px){header nav{background:none}}
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ header,.cart{background:#fffdf8f2} }
 </style>
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
 <header>
