@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PawHome</title>
+<style>
+  :root{color-scheme:light;--bg:#faf8f5;--surface:#fff;--ink:#1c1b1f;--mute:#6b6770;--line:#ece8e2;--brand:#5b3df5;--tint:#efebff;--accent:#ffe8d6}
+  html{scroll-behavior:smooth}
+  body{font:15px/1.5 Inter,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink);padding-bottom:96px}
+  header{position:sticky;top:0;z-index:2;background:var(--surface);display:flex;align-items:center;gap:12px 32px;padding:16px max(16px,calc((100% - 1120px)/2))}
+  .logo{font-weight:700;font-size:1.3rem;white-space:nowrap} .place{color:var(--mute);white-space:nowrap}
+  #q{flex:1;min-width:0;border-radius:999px;background:var(--bg);padding:12px 18px}
+  main,footer{max-width:1120px;margin:0 auto;padding:32px 16px} main.narrow{max-width:640px}
+  h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.15;margin:0 0 16px} h2{font-size:1.6rem;line-height:1.25;margin:44px 0 16px;scroll-margin-top:90px}
+  p[role=status]:empty{display:none} p[role=status]{background:var(--tint);border-radius:12px;padding:10px 16px}
+  button,input,select,textarea,.btn{font:inherit;padding:10px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;box-sizing:border-box}
+  button,.btn{cursor:pointer;background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;border-radius:999px;text-decoration:none;display:inline-block}
+  button.alt{background:var(--tint);border-color:var(--tint);color:var(--brand)}
+  label{display:block;margin:12px 0} label>input,label>select,label>textarea{display:block;width:100%}
+  article{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 20px;margin:12px 0}
+  article form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:8px} article form label{margin:0}
+  article form[data-do=pet]{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px} form[data-do=pet] button{justify-self:start}
+  article form[data-do=book] label{margin:12px 0}
+  small{color:var(--mute)} .badge{font-size:.75rem;background:var(--tint);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .pic{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--accent);font-size:2.2rem}
+  .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .pic img[src$="sit.jpg"]{object-position:75%} .pic img[src$="train.jpg"],.pic img[src$="hero.jpg"]{object-position:50% 20%}
+  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:40px;align-items:center;background:var(--tint);border-radius:28px;padding:clamp(20px,4vw,48px)}
+  .hero p{color:var(--mute);margin:0 0 20px} .hero .pic{height:clamp(220px,32vw,340px);border-radius:24px}
+  .grid{display:flex;flex-wrap:wrap;gap:12px 24px}
+  .grid button{width:96px;background:none;border:0;border-radius:0;color:inherit;padding:0;font-weight:500;font-size:.85rem;line-height:1.3;align-self:flex-start}
+  .grid .pic{width:72px;height:72px;border-radius:50%;margin:0 auto 8px;border:3px solid transparent} .grid [aria-pressed=true] .pic{border-color:var(--brand)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .cards article{margin:0}
+  .cards .service{padding:0;overflow:hidden} .service>.pic{height:170px}
+  .service .body{padding:16px} .service .body b{font-size:1.05rem} .service .price{font-size:1.15rem;font-weight:700} .service .row{margin-top:8px}
+  .promises{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:48px}
+  .promises div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px} .promises b{display:block;color:var(--brand)} .promises small{display:block}
+  .cart{position:sticky;bottom:88px;box-shadow:0 8px 24px #0002;margin-top:24px}
+  nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;display:flex;gap:clamp(0px,2vw,20px);background:var(--ink);border-radius:999px;padding:6px 10px;z-index:2}
+  nav button{background:none;border:0;color:#fff;font-weight:500;font-size:.8rem;padding:8px 7px;white-space:nowrap}
+  nav button[aria-current]{background:#fff;color:var(--ink);font-weight:700}
+  footer{border-top:1px solid var(--line)}
+  main.narrow{max-width:704px} main.wide{max-width:1032px}
+  .title{font-size:clamp(1.75rem,4vw,2.25rem)}
+  .split{display:grid;grid-template-columns:1fr;gap:24px;align-items:start} .split>*{min-width:0} .split article{margin:0 0 12px}
+  @media (min-width:820px){.split{grid-template-columns:1fr 420px}}
+  article h3{margin:8px 0 2px;font-size:1.15rem;line-height:1.35}
+  .full{width:100%;padding:13px}
+  .code{background:var(--tint);border-radius:14px;padding:14px 16px;margin:14px 0} .code strong{display:block;font-size:1.9rem;color:var(--brand);letter-spacing:.15em}
+  .code small{display:block}
+  .alert{background:var(--accent);border-radius:14px;padding:12px 16px;font-weight:600}
+  .avatar{width:64px;height:64px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex:none}
+  .who{display:flex;gap:14px;align-items:center;margin-bottom:12px} .who h2{margin:0}
+  summary{cursor:pointer;font-weight:600;color:var(--brand);padding:8px 0}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px} .stats article{margin:0} .stats strong{display:block;font-size:1.6rem}
+  .empty{text-align:center;padding:40px 20px} .empty p{margin-top:0}
+  @media (max-width:600px){.place{display:none} header{gap:12px} nav button{font-size:.72rem;padding:8px 5px}}
+</style>
+<header>
+  <div class="logo"><span aria-hidden="true">🐾</span> PawHome</div>
+  <div class="place">Sample Society, Mumbai</div>
+  <input type="search" id="q" placeholder="Search for a service" aria-label="Search for a service">
+</header>
+<main></main>
+<footer><small>Prototype: providers, prices and background checks are sample data. Data stays in this browser.</small>
+  <button class="alt" id="demo">Reset demo</button></footer>
+<nav aria-label="Main"></nav>
+<script>
+// ponytail: localStorage, one device plays both owner and provider; needs a server + logins before a real pilot
+const CATEGORIES = {groom:['✂️','Grooming'], walk:['🦮','Walking'], sit:['🏠','Sitting and day care'],
+                    train:['🎓','Training'], vet:['🩺','Vet at home']};
+// name, price, minutes, category
+const SERVICES = {
+  bath:['Bath and brush',599,45,'groom'], fullgroom:['Full grooming with haircut',1199,90,'groom'], nail:['Nail and ear care',299,20,'groom'], tick:['Tick and flea treatment',499,30,'groom'],
+  walk30:['Dog walk',199,30,'walk'], walk60:['Long dog walk',349,60,'walk'],
+  feed:['Feeding visit',149,20,'sit'], sit4:['Pet sitting',599,240,'sit'], day:['Day care at home',999,480,'sit'],
+  basic:['Basic obedience session',699,60,'train'], puppy:['Puppy toilet and social training',799,60,'train'],
+  consult:['Vet consultation',699,30,'vet'], vaccine:['Vaccination visit (vaccine extra)',399,20,'vet'], deworm:['Deworming visit (medicine extra)',349,20,'vet']};
+const PROVIDERS = {asha:['Asha (sample)',['walk','sit']], ravi:['Ravi (sample)',['groom']],
+                   meera:['Meera (sample)',['groom','walk','sit']], imran:['Imran (sample)',['train','walk']],
+                   nair:['Dr. Nair (sample)',['vet']]};
+// photo from img/<name>.jpg; the emoji shows through if the file is missing
+const pic = (name, icon) => `<div class="pic" aria-hidden="true">${icon}<img src="img/${name}.jpg" alt="" onerror="this.remove()"></div>`;
+// ponytail: keyword match on the free-text breed and hand-written lists; have a vet review before a real pilot
+// [match, why, services, [product, sample price]]  First match wins, so cats come first and the last row catches the rest.
+const BREEDS = [
+  [/persian|himalayan/i, 'Long-haired cats mat easily', ['nail','feed','consult'], [['Wide-tooth comb',249],['Hairball care treats',299],['Eye wipes',199]]],
+  [/\bcat\b/i, 'Everyday cat care', ['feed','nail','vaccine'], [['Scratching post',699],['Litter, 5 kg',449],['Wand toy',199]]],
+  [/labrador|retriever|husky|german shepherd|pomeranian/i, 'Double coat that sheds, and plenty of energy', ['bath','walk60','tick'], [['De-shedding brush',499],['Tough chew toy',349],['Treat puzzle toy',599]]],
+  [/shih|maltese|lhasa|poodle/i, 'Coat that tangles and needs regular trims', ['fullgroom','nail','bath'], [['Slicker brush',349],['Detangling spray',399],['Tear-stain wipes',249]]],
+  [/pug|bulldog/i, 'Flat face and skin folds, tires quickly in heat', ['walk30','bath','consult'], [['Skin-fold wipes',249],['Cooling mat',899],['Chest harness',499]]],
+  [/./, 'Everyday dog care', ['walk30','vaccine','tick'], [['Chest harness',499],['Chew toy',249],['Grooming brush',299]]]];
+const advice = breed => BREEDS.find(r => r[0].test(breed));
+// products share the cart with services; they are handed over at a visit, so they have no minutes and no provider skill
+BREEDS.forEach(r => r[3].forEach(([n,price]) => SERVICES[n] = [n, price, 0, 'shop']));
+const isService = k => SERVICES[k][3] !== 'shop';
+const SLOTS = ['08:00','10:00','12:00','14:00','16:00','18:00'];
+const COMMISSION = 0.2; // assumption from the report: taken from the provider's share
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pad = n => String(n).padStart(2,'0');
+const stamp = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const today = () => stamp().slice(0,10);
+// ponytail: slots are treated as non-overlapping; a 4-hour sitting should block two slots before real use
+const free = (list, provider, date, time, now = stamp()) =>
+  `${date} ${time}` > now && !list.some(b => b.provider===provider && b.date===date && b.time===time && b.status!=='cancelled');
+const payout = price => Math.round(price * (1 - COMMISSION));
+const total = items => items.reduce((n,k) => n + SERVICES[k][1], 0);
+const able = items => Object.keys(PROVIDERS).filter(p => items.filter(isService).every(k => PROVIDERS[p][1].includes(SERVICES[k][3])));
+
+let db = JSON.parse(localStorage.pawhome2 || '{"bookings":[],"pets":[],"cart":[]}');
+let tab = 'Home', msg = '', cat = 'groom', query = '';
+const save = () => localStorage.pawhome2 = JSON.stringify(db);
+const options = (obj, sel) => Object.entries(obj).map(([k,v]) => `<option value="${k}"${k===sel?' selected':''}>${esc(v)}</option>`).join('');
+const slotInputs = (date, time) => `<label>Date<input type="date" name="date" min="${today()}" value="${date}" required></label>
+  <label>Time<select name="time">${SLOTS.map(s=>`<option${s===time?' selected':''}>${s}</option>`).join('')}</select></label>`;
+const updates = b => b.updates.length ? `<ul>${b.updates.map(u=>`<li><small>${u.at}</small> ${esc(u.text)}</li>`).join('')}</ul>` : '';
+const head = b => `<span class="badge">${b.status}</span><h3>${b.items.map(k=>SERVICES[k][0]).join(' + ')}</h3>
+  <small>${esc(b.pet)} · ${b.date} at ${b.time} · ${esc(PROVIDERS[b.provider][0])}</small>`;
+const empty = (text, button='Browse services', to='Home') => `<article class="empty"><p>${text}</p><button data-tab="${to}">${button}</button></article>`;
+const rating = p => { const r = db.bookings.filter(b=>b.provider===p && b.stars); 
+  return r.length ? `★ ${(r.reduce((n,b)=>n+b.stars,0)/r.length).toFixed(1)} (${r.length})` : 'New'; };
+const serviceList = () => {
+  const found = Object.entries(SERVICES).filter(([,v]) => query ? v[0].toLowerCase().includes(query.toLowerCase()) : v[3]===cat);
+  return found.map(([k]) => card(k)).join('') || '<p>No matching service.</p>';
+};
+const card = k => { const [n,price,min,c] = SERVICES[k], added = db.cart.includes(k);
+  return `<article class="service">${c==='shop' ? '<div class="pic" aria-hidden="true">🛍️</div>' : pic(c, CATEGORIES[c][0])}
+    <div class="body"><b>${n}</b><br><small>${!min ? 'Delivered at your visit' : min<60 ? min+' min' : min/60+' hr'}</small>
+    <div class="row"><span class="price">₹${price}</span><button data-do="${added?'remove':'add'}" data-id="${k}"${added?'':' class="alt"'} aria-label="${added?'Remove':'Add'} ${n}">${added?'Remove':'Add'}</button></div></div></article>`; };
+const recommended = () => db.pets.filter(p => p.breed?.trim()).map(p => { const [, why, services, products] = advice(p.breed);
+  return `<h2>Recommended for ${esc(p.name)}</h2><small>${esc(p.breed)}: ${why}. General guidance, ask your vet.</small>
+    <div class="cards">${services.map(card).join('')}</div><b>Products that may help</b>
+    <div class="cards">${products.map(([n])=>card(n)).join('')}</div>`; }).join('')
+  || '<p>Add your pet\'s breed under My pets to see recommendations.</p>';
+
+const views = {
+  'Home': () => `${query ? '' : `<section class="hero">
+      <div><h1>Pet care that comes home to you</h1><p>Grooming, walks, sitting, training and vet visits at a fixed price. Pay after the visit.</p><a class="btn" href="#services">Book a visit</a></div>
+      ${pic('hero','🐶')}</section>
+      <h2 id="services">What does your pet need?</h2>
+      <div class="grid">${Object.entries(CATEGORIES).map(([k,[icon,n]])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${pic(k,icon)}${n}</button>`).join('')}</div>`}
+    <h2>${query ? 'Search results' : CATEGORIES[cat][1]}</h2><div id="list" class="cards">${serviceList()}</div>
+    ${query ? '' : `${recommended()}<div class="promises">${[['Trained','Pet care professionals'],['Checked','Background check before visits'],['Fixed price','Shown before you book'],['Live updates','Saved to your pet\'s record']].map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>`}
+    ${db.cart.length ? `<article class="cart row"><b>${db.cart.length} item(s) · ₹${total(db.cart)}</b><button data-tab="Cart">View cart</button></article>` : ''}`,
+  'Cart': () => {
+    if (!db.cart.length) return empty('Your cart is empty.');
+    const items = db.cart.map(k=>`<article class="row"><div><b>${SERVICES[k][0]}</b><br><small>${isService(k) ? SERVICES[k][2]+' min' : 'Delivered at your visit'} · ₹${SERVICES[k][1]}</small></div><button class="alt" data-do="remove" data-id="${k}" aria-label="Remove ${SERVICES[k][0]}">Remove</button></article>`).join('');
+    if (!db.cart.some(isService)) return items + '<p>Products are delivered at a visit. Add a service to continue.</p><button data-tab="Home">Choose a service</button>';
+    const who = able(db.cart);
+    if (!who.length) return items + '<p>No single provider offers all of these. Remove some and book them as a second visit.</p>';
+    if (!db.pets.length) return items + '<p>Add your pet first.</p><button data-tab="My pets">Add a pet</button>';
+    return `<div class="split"><div>${items}</div><article><form data-do="book" style="display:block;margin:0"><h3>Visit details</h3>
+      <label>Pet<select name="pet">${db.pets.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select></label>
+      <label>Provider <span class="badge">Background check: sample</span><select name="provider">${who.map(p=>`<option value="${p}">${PROVIDERS[p][0]} · ${rating(p)}</option>`).join('')}</select></label>
+      ${slotInputs(today(), SLOTS[0])}
+      <label>Address (flat, society)<input name="address" required></label>
+      <p class="row"><span>Total, pay after the visit</span><b>₹${total(db.cart)}</b></p><button class="full">Confirm booking</button></form></article></div>`;
+  },
+  'My bookings': () => db.bookings.map(b => `<article>${head(b)} · ₹${total(b.items)}
+      ${b.status==='booked' ? `<div class="code"><small>Check-in code</small><strong>${b.code}</strong><small>Give it to the provider only at your door.</small></div>
+        <form data-do="move" data-id="${b.id}">${slotInputs(b.date,b.time)}<button>Reschedule</button>
+        <button type="button" class="alt" data-do="cancel" data-id="${b.id}">Cancel booking</button></form>` : ''}
+      ${updates(b)}
+      ${b.status==='done' ? (b.stars ? `<p>Your rating: ${'★'.repeat(b.stars)}</p>` :
+        `<form data-do="rate" data-id="${b.id}"><select name="stars" aria-label="Rating">${[5,4,3,2,1].map(n=>`<option value="${n}">${n} star</option>`).join('')}</select><button>Rate</button></form>`) : ''}
+      ${['done','cancelled'].includes(b.status) ? `<button class="alt" data-do="again" data-id="${b.id}">Book again</button>` : ''}
+      ${['in progress','done'].includes(b.status) ? (b.complaint ? `<p>Complaint recorded: ${esc(b.complaint)}</p>` :
+        `<form data-do="complain" data-id="${b.id}"><input name="text" placeholder="Something went wrong?" aria-label="Complaint" required><button class="alt">Report</button></form>`) : ''}
+    </article>`).reverse().join('') || empty('No bookings yet.'),
+  'My pets': () => {
+    const field = (k,l,p,t='text',req='') => `<label>${l}<input type="${t}" name="${k}" value="${esc(p[k])}" ${req}></label>`;
+    const form = (p,i) => `<form data-do="pet" data-id="${i}">${field('name','Pet name',p,'text','required')}${field('breed','Species and breed',p)}${field('vaccinated','Last vaccination',p,'date')}${field('due','Next vaccination due',p,'date')}${field('vet','Vet name and number',p)}
+      <label>Health and behaviour notes<textarea name="notes">${esc(p.notes)}</textarea></label><button>${i<0?'Add pet':'Save'}</button></form>`;
+    return db.pets.map((p,i)=>`<article><div class="who"><div class="avatar" aria-hidden="true">${/\bcat\b|persian|himalayan/i.test(p.breed) ? '🐱' : '🐶'}</div><div><h2>${esc(p.name)}</h2><small>${esc(p.breed || 'Breed not added')}</small></div></div>
+        ${p.due && p.due <= today() ? '<div class="alert">Vaccination is due.</div>' : ''}
+        <details><summary>Record</summary>${form(p,i)}</details>
+        <details><summary>Visit history</summary>${db.bookings.filter(b=>b.status==='done' && b.pet===p.name).map(b=>`<article>${head(b)}${updates(b)}</article>`).reverse().join('') || '<p>No completed visits.</p>'}</details></article>`).join('')
+      + `<article><h3>Add a pet</h3>${form({},-1)}</article>`;
+  },
+  'Provider': () => { const jobs = db.bookings.filter(b=>['booked','in progress'].includes(b.status));
+    const earn = jobs.reduce((n,b) => n + payout(total(b.items.filter(isService))), 0);
+    return `<div class="stats"><article><small>Open jobs</small><strong>${jobs.length}</strong></article><article><small>To earn</small><strong>₹${earn}</strong></article></div>` + (jobs.map(b => `<article>${head(b)}<br>
+      ${esc(b.address)} · You earn ₹${payout(total(b.items.filter(isService)))}
+      ${b.status==='booked' ? `<form data-do="checkin" data-id="${b.id}"><input name="code" inputmode="numeric" placeholder="Owner's check-in code" aria-label="Check-in code" required><button>Check in</button></form>`
+        : `${updates(b)}<form data-do="update" data-id="${b.id}"><input name="text" placeholder="Live update for owner" aria-label="Live update" required><button>Send</button>
+           <button type="button" data-do="finish" data-id="${b.id}">Finish visit</button></form>`}
+    </article>`).join('') || '<article class="empty"><p>No open jobs.</p></article>'); },
+};
+
+const log = (b, text) => b.updates.push({at: stamp(), text});
+const actions = {
+  add(f, b, k) { db.cart.push(k); return ''; },
+  remove(f, b, k) { db.cart = db.cart.filter(x=>x!==k); return ''; },
+  again(f, b) { db.cart = [...b.items]; tab = 'Cart'; return ''; },
+  rate(f, b) { b.stars = +f.stars; return 'Thanks for rating.'; },
+  book(f) {
+    if (!db.cart.some(isService)) return 'Add a service so the products can be delivered.';
+    if (!able(db.cart).includes(f.provider)) return 'That provider cannot do everything in the cart.';
+    if (!free(db.bookings, f.provider, f.date, f.time)) return 'That slot is taken or has passed. Pick another.';
+    db.bookings.push({...f, items: db.cart, id: Date.now(), status:'booked', updates:[], code: String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000)});
+    db.cart = []; tab = 'My bookings'; return 'Booked. Your check-in code is below.';
+  },
+  move(f, b) {
+    if (!free(db.bookings, b.provider, f.date, f.time)) return 'That slot is taken or has passed. Pick another.';
+    b.date = f.date; b.time = f.time; return 'Rescheduled.';
+  },
+  cancel(f, b) { b.status = 'cancelled'; return 'Booking cancelled.'; },
+  complain(f, b) { b.complaint = f.text; return 'Complaint saved.'; },
+  pet(f, b, i) {
+    f.name = f.name.trim(); i = +i;
+    if (!f.name || db.pets.some((p,j)=>j!==i && p.name===f.name)) return 'Give each pet a different name.';
+    if (i < 0) db.pets.push(f);
+    else { db.bookings.forEach(x => { if (x.pet===db.pets[i].name) x.pet = f.name; }); db.pets[i] = f; }
+    return 'Pet record saved.';
+  },
+  checkin(f, b) {
+    if (f.code.trim() !== b.code) return 'Wrong code. Visit not started.';
+    b.status = 'in progress'; log(b, 'Provider checked in.'); return 'Checked in.';
+  },
+  update(f, b) { log(b, f.text); return 'Update sent.'; },
+  finish(f, b) { b.status = 'done'; log(b, 'Visit finished.'); return 'Visit finished.'; },
+};
+
+function render() {
+  document.querySelector('main').className = tab==='Home' ? '' : tab==='Cart' ? 'wide' : 'narrow';
+  document.querySelector('nav').innerHTML = Object.keys(views).map(t=>`<button data-tab="${t}"${t===tab?' aria-current="page"':''}>${t}${t==='Cart'&&db.cart.length?` (${db.cart.length})`:''}</button>`).join('');
+  document.querySelector('main').innerHTML = `${tab==='Home' ? '' : `<h1 class="title">${tab}</h1>`}<p role="status">${msg}</p>${views[tab]()}`;
+}
+function run(name, form, id) {
+  msg = actions[name](form, db.bookings.find(b => b.id === +id), id);
+  save(); render();
+}
+document.addEventListener('submit', e => { e.preventDefault(); run(e.target.dataset.do, Object.fromEntries(new FormData(e.target)), e.target.dataset.id); });
+document.addEventListener('click', e => {
+  const d = (e.target.closest('button') || e.target).dataset;
+  if (d.cat) { cat = d.cat; render(); }
+  else if (d.tab) { tab = d.tab; msg = ''; query = ''; document.getElementById('q').value = ''; render(); }
+  else if (e.target.closest('button') && d.do) run(d.do, {}, d.id);
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; tab = 'Home'; msg = ''; render(); } });
+window.addEventListener('storage', () => { db = JSON.parse(localStorage.pawhome2 || '{"bookings":[],"pets":[],"cart":[]}'); render(); }); // live updates across two tabs
+
+document.getElementById('demo').onclick = () => {
+  if (!confirm('Replace everything in this app with demo data?')) return;
+  const day = n => stamp(new Date(Date.now() + n*864e5)).slice(0,10);
+  db = {cart:[], pets:[{name:'Bruno', breed:'Dog, Labrador', vaccinated:day(-370), due:day(-5), vet:'Dr. Nair (sample)', notes:'Friendly. Scared of the dryer.'}],
+    bookings:[
+      {id:1, items:['walk30'], pet:'Bruno', provider:'asha', date:day(-3), time:'08:00', address:'A-101, Sample Society', code:'1111', status:'done',
+       updates:[{at:day(-3)+' 08:01', text:'Provider checked in.'},{at:day(-3)+' 08:20', text:'Bruno drank water and walked well.'},{at:day(-3)+' 08:31', text:'Visit finished.'}]},
+      {id:2, items:['bath','nail'], pet:'Bruno', provider:'meera', date:day(1), time:'10:00', address:'A-101, Sample Society', code:'4821', status:'booked', updates:[]}]};
+  tab = 'Home'; cat = 'groom'; query = ''; document.getElementById('q').value = ''; msg = 'Demo data loaded.'; save(); render();
+};
+
+// self-check
+const sample = [{provider:'asha',date:'2030-01-01',time:'10:00',status:'booked'}];
+console.assert(advice('Persian cat')[1].startsWith('Long') && advice('Dog, Labrador')[2][0]==='bath' && advice('Indie')[1]==='Everyday dog care', 'breed match broken');
+console.assert(total(['bath','Chew toy']) === 848 && able(['bath','Chew toy']).join() === able(['bath']).join() && !isService('Chew toy'), 'product cart broken');
+console.assert(!free(sample,'asha','2030-01-01','10:00','2029-01-01 00:00'), 'double booking allowed');
+console.assert(free(sample,'ravi','2030-01-01','10:00','2029-01-01 00:00'), 'other provider blocked');
+console.assert(!free([],'asha','2020-01-01','10:00','2029-01-01 00:00'), 'past slot allowed');
+console.assert(payout(899) === 719 && total(['bath','nail']) === 898 && able(['consult','bath']).length === 0 && able(['bath','walk30']).join() === 'meera' && esc('<a>') === '&#60;a&#62;', 'payout or escape broken');
+render();
+</script>
