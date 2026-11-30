@@ -7,7 +7,7 @@
   :root{color-scheme:light;--bg:#faf8f5;--surface:#fff;--ink:#1c1b1f;--mute:#6b6770;--line:#ece8e2;--brand:#5b3df5;--tint:#efebff;--accent:#ffe8d6}
   html{scroll-behavior:smooth}
   body{font:15px/1.5 Inter,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink);padding-bottom:96px}
-  header{position:sticky;top:0;z-index:2;background:var(--surface);display:flex;align-items:center;gap:12px 32px;padding:16px max(16px,calc((100% - 1120px)/2))}
+  header{flex-wrap:wrap;position:sticky;top:0;z-index:2;background:var(--surface);display:flex;align-items:center;gap:12px 32px;padding:16px max(16px,calc((100% - 1120px)/2))}
   .logo{font-weight:700;font-size:1.3rem;white-space:nowrap} .place{color:var(--mute);white-space:nowrap}
   #q{flex:1;min-width:0;border-radius:999px;background:var(--bg);padding:12px 18px}
   main,footer{max-width:1120px;margin:0 auto;padding:32px 16px} main.narrow{max-width:640px}
@@ -56,17 +56,49 @@
   summary{cursor:pointer;font-weight:600;color:var(--brand);padding:8px 0}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px} .stats article{margin:0} .stats strong{display:block;font-size:1.6rem}
   .empty{text-align:center;padding:40px 20px} .empty p{margin-top:0}
-  @media (max-width:600px){.place{display:none} header{gap:12px} nav button{font-size:.72rem;padding:8px 5px}}
+  @media (max-width:1100px){.place{display:none}}
+  @media (max-width:600px){ header{gap:12px} nav button{font-size:.72rem;padding:8px 5px}}
+  .pic img[src$="bath.jpg"]{object-position:50% 15%} .pic img[src$="feed.jpg"]{object-position:50% 25%}
+  h2{scroll-margin-top:90px}
+  nav{position:static;transform:none;background:none;padding:0;gap:4px;width:auto;max-width:none}
+  nav button{color:var(--ink);font-size:.9rem;background:none;border-radius:999px}
+  nav button[aria-current]{background:var(--tint);color:var(--brand)}
+  #q{max-width:320px;margin-left:auto}
+  .hero h1{margin-top:14px} .facts{display:flex;flex-wrap:wrap;gap:24px;margin-top:28px;color:var(--mute)} .facts b{display:block;font-size:1.5rem;color:var(--ink)}
+  .steps,.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px} .steps article,.team article{margin:0}
+  .team{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));text-align:center} .team .avatar{margin:0 auto 10px;font-weight:700;color:var(--brand)} .team .badge{display:inline-block;margin-top:8px}
+  .steps i{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-weight:700;align-items:center;justify-content:center}
+  .faq{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 20px;margin-bottom:10px} .faq summary{color:var(--ink)} .faq p{color:var(--mute);margin:4px 0 12px}
+  .cta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;background:var(--brand);color:#fff;border-radius:28px;padding:32px;margin-top:48px} .cta h2{margin:0} .cta p{margin:6px 0 0} .cta button{background:#fff;color:var(--brand);border-color:#fff}
+  footer{max-width:none;background:var(--ink);color:#fff;border:0;margin-top:48px;padding:48px max(16px,calc((100% - 1120px)/2)) 32px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:28px} .cols p{color:#bbb8c2} .cols b{display:block;margin-bottom:8px}
+  button.link{display:block;background:none;border:0;color:#bbb8c2;font-weight:400;padding:4px 0;border-radius:0;text-align:left}
+  .legal{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-top:1px solid #fff2;margin-top:32px;padding-top:20px} .legal small{color:#bbb8c2}
+  body{padding-bottom:0} .cart{bottom:16px}
+  @media (max-width:899px){
+    header{flex-wrap:nowrap} #q{max-width:none}
+    nav{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);background:var(--ink);padding:6px 8px;gap:0;z-index:3}
+    nav button{color:#fff;font-size:.72rem;padding:8px 6px;white-space:nowrap} nav button[aria-current]{background:#fff;color:var(--ink)}
+    footer{padding-bottom:100px} .cart{bottom:80px}
+  }
 </style>
 <header>
   <div class="logo"><span aria-hidden="true">🐾</span> PawHome</div>
   <div class="place">Sample Society, Mumbai</div>
+  <nav aria-label="Main"></nav>
   <input type="search" id="q" placeholder="Search for a service" aria-label="Search for a service">
 </header>
 <main></main>
-<footer><small>Prototype: providers, prices and background checks are sample data. Data stays in this browser.</small>
-  <button class="alt" id="demo">Reset demo</button></footer>
-<nav aria-label="Main"></nav>
+<footer>
+  <div class="cols">
+    <div><div class="logo">🐾 PawHome</div><p>Pet care that comes home to you, at a fixed price.</p></div>
+    <div><b>Services</b><button class="link" data-cat="groom" data-jump>Grooming</button><button class="link" data-cat="walk" data-jump>Walking</button><button class="link" data-cat="sit" data-jump>Sitting and day care</button><button class="link" data-cat="train" data-jump>Training</button><button class="link" data-cat="vet" data-jump>Vet at home</button></div>
+    <div><b>Your account</b><button class="link" data-tab="My bookings">My bookings</button><button class="link" data-tab="My pets">My pets</button><button class="link" data-tab="Cart">Cart</button></div>
+    <div><b>For providers</b><button class="link" data-tab="Provider">Provider dashboard</button></div>
+  </div>
+  <div class="legal"><small>Student prototype: providers, prices and background checks are sample data. No real bookings or payments. Data stays in this browser.</small>
+  <button class="alt" id="demo">Reset demo</button></div>
+</footer>
 <script>
 // ponytail: localStorage, one device plays both owner and provider; needs a server + logins before a real pilot
 const CATEGORIES = {groom:['✂️','Grooming'], walk:['🦮','Walking'], sit:['🏠','Sitting and day care'],
@@ -96,6 +128,7 @@ const advice = breed => BREEDS.find(r => r[0].test(breed));
 // products share the cart with services; they are handed over at a visit, so they have no minutes and no provider skill
 BREEDS.forEach(r => r[3].forEach(([n,price]) => SERVICES[n] = [n, price, 0, 'shop']));
 const isService = k => SERVICES[k][3] !== 'shop';
+const PHOTO = {fullgroom:'groom', walk30:'walk', sit4:'sit', basic:'train', consult:'vet'}; // others use img/<service>.jpg
 const SLOTS = ['08:00','10:00','12:00','14:00','16:00','18:00'];
 const COMMISSION = 0.2; // assumption from the report: taken from the provider's share
 
@@ -127,7 +160,7 @@ const serviceList = () => {
   return found.map(([k]) => card(k)).join('') || '<p>No matching service.</p>';
 };
 const card = k => { const [n,price,min,c] = SERVICES[k], added = db.cart.includes(k);
-  return `<article class="service">${c==='shop' ? '<div class="pic" aria-hidden="true">🛍️</div>' : pic(c, CATEGORIES[c][0])}
+  return `<article class="service">${c==='shop' ? '<div class="pic" aria-hidden="true">🛍️</div>' : pic(PHOTO[k] || k, CATEGORIES[c][0])}
     <div class="body"><b>${n}</b><br><small>${!min ? 'Delivered at your visit' : min<60 ? min+' min' : min/60+' hr'}</small>
     <div class="row"><span class="price">₹${price}</span><button data-do="${added?'remove':'add'}" data-id="${k}"${added?'':' class="alt"'} aria-label="${added?'Remove':'Add'} ${n}">${added?'Remove':'Add'}</button></div></div></article>`; };
 const recommended = () => db.pets.filter(p => p.breed?.trim()).map(p => { const [, why, services, products] = advice(p.breed);
@@ -136,14 +169,29 @@ const recommended = () => db.pets.filter(p => p.breed?.trim()).map(p => { const 
     <div class="cards">${products.map(([n])=>card(n)).join('')}</div>`; }).join('')
   || '<p>Add your pet\'s breed under My pets to see recommendations.</p>';
 
+const priceFrom = c => Math.min(...Object.values(SERVICES).filter(v=>v[3]===c).map(v=>v[1]));
+const FAQ = [['How do I pay?','You see the full price before booking and pay after the visit. This prototype takes no real payment.'],
+  ['What is the check-in code?','Each booking has a four-digit code. Give it to the provider at your door; the visit cannot start without it.'],
+  ['Can I reschedule or cancel?','Yes, from My bookings, until the provider has checked in.'],
+  ['How are suggestions chosen?','They follow simple rules based on the breed in your pet\'s record. They are general guidance, not vet advice.'],
+  ['Can I order only products?','Not yet. Products are handed over during a service visit, so add a service too.']];
+const sections = () => `
+  <h2>How PawHome works</h2><div class="steps">${[['Choose a service','Pick from grooming, walking, sitting, training or a vet visit.'],['Pick a time','Choose your provider, date and slot. The price is fixed.'],['Share the code','The provider checks in with your code and sends live updates.']].map(([a,b],i)=>`<article><i>${i+1}</i><h3>${a}</h3><small>${b}</small></article>`).join('')}</div>
+  <h2>All services</h2><div class="cards">${Object.entries(CATEGORIES).map(([c,[icon,n]])=>`<article class="service">${pic(c,icon)}<div class="body"><b>${n}</b><br><small>${Object.values(SERVICES).filter(v=>v[3]===c).map(v=>v[0]).join(', ')}</small>
+    <div class="row"><span>From <span class="price">₹${priceFrom(c)}</span></span><button class="alt" data-cat="${c}" data-jump aria-label="View ${n}">View</button></div></div></article>`).join('')}</div>
+  <h2>Meet the care team</h2><small>Sample profiles for the demo.</small>
+  <div class="team">${Object.entries(PROVIDERS).map(([id,[n,cats]])=>`<article><div class="avatar" aria-hidden="true">${n.replace('Dr. ','')[0]}</div><b>${n}</b><br><small>${cats.map(c=>CATEGORIES[c][1]).join(', ')}</small><br><span class="badge">${rating(id)}</span></article>`).join('')}</div>
+  <h2>Questions</h2>${FAQ.map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}
+  <div class="cta"><div><h2>Ready to book a visit?</h2><p>Add your pet once and book in a few taps.</p></div><button data-tab="My pets">Add your pet</button></div>`;
 const views = {
   'Home': () => `${query ? '' : `<section class="hero">
-      <div><h1>Pet care that comes home to you</h1><p>Grooming, walks, sitting, training and vet visits at a fixed price. Pay after the visit.</p><a class="btn" href="#services">Book a visit</a></div>
+      <div><span class="badge">At-home pet care in Mumbai (demo)</span><h1>Pet care that comes home to you</h1><p>Grooming, walks, sitting, training and vet visits at a fixed price. Pay after the visit.</p><a class="btn" href="#services">Book a visit</a>
+      <div class="facts"><span><b>${Object.keys(CATEGORIES).length}</b> categories</span><span><b>${Object.values(SERVICES).filter(v=>v[3]!=='shop').length}</b> services</span><span><b>Fixed</b> prices</span></div></div>
       ${pic('hero','🐶')}</section>
       <h2 id="services">What does your pet need?</h2>
       <div class="grid">${Object.entries(CATEGORIES).map(([k,[icon,n]])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${pic(k,icon)}${n}</button>`).join('')}</div>`}
     <h2>${query ? 'Search results' : CATEGORIES[cat][1]}</h2><div id="list" class="cards">${serviceList()}</div>
-    ${query ? '' : `${recommended()}<div class="promises">${[['Trained','Pet care professionals'],['Checked','Background check before visits'],['Fixed price','Shown before you book'],['Live updates','Saved to your pet\'s record']].map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>`}
+    ${query ? '' : `${recommended()}<div class="promises">${[['Trained','Pet care professionals'],['Checked','Background check before visits'],['Fixed price','Shown before you book'],['Live updates','Saved to your pet\'s record']].map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>${sections()}`}
     ${db.cart.length ? `<article class="cart row"><b>${db.cart.length} item(s) · ₹${total(db.cart)}</b><button data-tab="Cart">View cart</button></article>` : ''}`,
   'Cart': () => {
     if (!db.cart.length) return empty('Your cart is empty.');
@@ -236,8 +284,9 @@ function run(name, form, id) {
 document.addEventListener('submit', e => { e.preventDefault(); run(e.target.dataset.do, Object.fromEntries(new FormData(e.target)), e.target.dataset.id); });
 document.addEventListener('click', e => {
   const d = (e.target.closest('button') || e.target).dataset;
-  if (d.cat) { cat = d.cat; render(); }
-  else if (d.tab) { tab = d.tab; msg = ''; query = ''; document.getElementById('q').value = ''; render(); }
+  if (d.cat) { cat = d.cat; tab = 'Home'; query = ''; document.getElementById('q').value = ''; msg = ''; render();
+    if ('jump' in d) document.getElementById('list').previousElementSibling.scrollIntoView(); }
+  else if (d.tab) { tab = d.tab; msg = ''; query = ''; document.getElementById('q').value = ''; render(); scrollTo({top:0, behavior:'instant'}); }
   else if (e.target.closest('button') && d.do) run(d.do, {}, d.id);
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; tab = 'Home'; msg = ''; render(); } });
