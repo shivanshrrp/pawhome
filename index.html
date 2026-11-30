@@ -2,7 +2,12 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PawHome</title>
+<title>PawHome: pet care at home</title>
+<meta name="description" content="Grooming, walking, sitting, training and vet visits at your home, at fixed prices.">
+<meta name="theme-color" content="#4F39EF">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Nunito:wght@800;900&display=swap">
 <style>
   :root{color-scheme:light;--bg:#faf8f5;--surface:#fff;--ink:#1c1b1f;--mute:#6b6770;--line:#ece8e2;--brand:#5b3df5;--tint:#efebff;--accent:#ffe8d6}
   html{scroll-behavior:smooth}
@@ -107,10 +112,49 @@
   .line{padding:8px 0;border-bottom:1px solid var(--line)} .line:last-child{border:0}
   button.alt.full{margin-top:8px}
   @media (max-width:600px){.catbar{gap:6px} .catbar button{font-size:.7rem;padding:12px 2px}}
+
+  /* identity: colours, rounded type and the house outline all come from the logo */
+  :root{--brand:#4f39ef;--ink:#1b1b1d;--bg:#f9f8f4;--accent:#ffddc2;--tint:#eeebfe;--mute:#625f6b;--line:#e8e5de}
+  body{font-family:Figtree,system-ui,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.logo{font-family:Nunito,Figtree,system-ui,sans-serif;font-weight:900;letter-spacing:-.015em}
+  button,.btn{border-radius:12px;transition:filter .15s} button:hover,.btn:hover{filter:brightness(.95)}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  header{border-bottom:1px solid var(--line);gap:12px 20px;padding-top:12px;padding-bottom:12px}
+  .logo{display:flex;align-items:center;gap:9px;font-size:1.5rem;line-height:1;color:var(--ink)}
+  button.logo{background:none;border:0;padding:0;border-radius:6px}
+  .place{font-size:.9rem;border-left:1px solid var(--line);padding-left:20px}
+  #role{background:var(--surface);border-color:var(--line);color:var(--ink);font-size:.9rem}
+
+  .hero{background:none;border-radius:0;padding:clamp(8px,3vw,32px) 0;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px}
+  .hero h1{font-size:clamp(2.5rem,5.6vw,4.25rem);line-height:1.04;margin:0 0 20px;text-wrap:balance}
+  .hero p{font-size:1.2rem;max-width:30ch;margin-bottom:28px}
+  .hero .btn{padding:15px 30px;font-size:1.05rem}
+  .hero .pic{width:100%;max-width:520px;height:auto;aspect-ratio:341/286;justify-self:end;border-radius:0;
+    --house:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='182 316 341 286' preserveAspectRatio='none'%3E%3Cpath d='M335 330Q352 316 369 330L510 439Q522 450 517 465Q510 482 492 479L485 477V580Q485 602 462 602H242Q219 602 219 580V477L212 479Q194 482 187 465Q182 450 194 439Z'/%3E%3C/svg%3E");
+    -webkit-mask:var(--house) center/100% 100% no-repeat;mask:var(--house) center/100% 100% no-repeat}
+  .hero .pic img[src$="hero.jpg"]{object-position:50% 22%}
+
+  .catbar button{border-radius:36px 36px 14px 14px;padding:20px 6px 16px;border-color:transparent;font-weight:600}
+  .catbar [aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff} .catbar [aria-pressed=true] .ic{stroke:#fff}
+  h2{font-size:1.75rem;margin-top:56px}
+  .cards{gap:28px 20px}
+  .cards article{background:none;border:0;border-radius:0}
+  .cards article:not(.service){background:var(--surface);border-radius:16px}
+  .service>.pic{border-radius:16px;height:200px} .cards .service{overflow:visible} .service .body{padding:12px 2px 0}
+  .service .body b{font-weight:700}
+  article{border-radius:16px}
+  .trust{background:none;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:28px 0;margin-top:64px}
+  .cta{border-radius:20px}
+  footer{margin-top:72px} footer .logo{color:#fff;margin-bottom:6px}
+  .legal button.alt{background:none;border-color:#fff4;color:#fff;font-size:.85rem}
+  nav{border-radius:14px} nav button{border-radius:10px}
+  @media (max-width:899px){.hero .pic{justify-self:center}}
+  @media (max-width:600px){.logo{font-size:1.3rem} .catbar button{padding:16px 2px 12px}}
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 <header>
-  <div class="logo">PawHome</div>
-  <div class="place">Sample Society, Mumbai</div>
+  <button class="logo" data-tab="Home"><img src="logo.svg" alt="" width="38" height="35">PawHome</button>
+  <div class="place">Mumbai</div>
   <select id="role" aria-label="Viewing as"></select>
   <nav aria-label="Main"></nav>
   <input type="search" id="q" placeholder="Search for a service" aria-label="Search for a service">
@@ -118,13 +162,13 @@
 <main></main>
 <footer>
   <div class="cols">
-    <div><div class="logo">PawHome</div><p>Pet care that comes home to you, at a fixed price.</p></div>
+    <div><div class="logo"><img src="logo.svg" alt="" width="38" height="35">PawHome</div><p>Pet care that comes home to you, at a fixed price.</p></div>
     <div><b>Services</b><button class="link" data-cat="groom" data-jump>Grooming</button><button class="link" data-cat="walk" data-jump>Walking</button><button class="link" data-cat="sit" data-jump>Sitting and day care</button><button class="link" data-cat="train" data-jump>Training</button><button class="link" data-cat="vet" data-jump>Vet at home</button></div>
     <div><b>Your account</b><button class="link" data-tab="My bookings">My bookings</button><button class="link" data-tab="My pets">My pets</button><button class="link" data-tab="Cart">Cart</button></div>
     <div><b>Partners</b><button class="link" data-tab="Jobs">Caregiver jobs</button><button class="link" data-tab="Clinic">Vet clinic</button><button class="link" data-tab="Orders">Shop partner</button><button class="link" data-tab="About">About and how we connect</button></div>
   </div>
-  <div class="legal"><small>Student prototype: providers, prices and background checks are sample data. No real bookings or payments. Data stays in this browser.</small>
-  <button class="alt" id="demo">Reset demo</button></div>
+  <div class="legal"><small>Demo site. Caregivers, prices and background checks are illustrative, and no real visit or payment is made. Your entries stay in this browser.</small>
+  <button class="alt" id="demo">Load demo data</button></div>
 </footer>
 <script>
 // ponytail: localStorage, one browser plays every role; needs a server, logins and per-role access control before a real pilot
@@ -143,9 +187,9 @@ const SERVICES = {
   feed:['Feeding visit',149,20,'sit'], sit4:['Pet sitting',599,240,'sit'], day:['Day care at home',999,480,'sit'],
   basic:['Basic obedience session',699,60,'train'], puppy:['Puppy toilet and social training',799,60,'train'],
   consult:['Vet consultation',699,30,'vet'], vaccine:['Vaccination visit (vaccine extra)',399,20,'vet'], deworm:['Deworming visit (medicine extra)',349,20,'vet']};
-const PROVIDERS = {asha:['Asha (sample)',['walk','sit']], ravi:['Ravi (sample)',['groom']],
-                   meera:['Meera (sample)',['groom','walk','sit']], imran:['Imran (sample)',['train','walk']],
-                   nair:['Dr. Nair (sample)',['vet']]};
+const PROVIDERS = {asha:['Asha',['walk','sit']], ravi:['Ravi',['groom']],
+                   meera:['Meera',['groom','walk','sit']], imran:['Imran',['train','walk']],
+                   nair:['Dr. Nair',['vet']]};
 // photo from img/<name>.jpg; the emoji shows through if the file is missing
 const pic = (name, icon) => `<div class="pic" aria-hidden="true">${icon}<img src="img/${name}.jpg" alt="" onerror="this.remove()"></div>`;
 // ponytail: keyword match on the free-text breed and hand-written lists; have a vet review before a real pilot
@@ -205,7 +249,7 @@ const recommended = () => db.pets.filter(p => p.breed?.trim()).map(p => { const 
   || '<p>Add your pet\'s breed under My pets to see recommendations.</p>';
 
 const priceFrom = c => Math.min(...Object.values(SERVICES).filter(v=>v[3]===c).map(v=>v[1]));
-const FAQ = [['How do I pay?','You see the full price before booking and pay after the visit. This prototype takes no real payment.'],
+const FAQ = [['How do I pay?','You see the full price before booking and pay after the visit. Online payment is not available yet.'],
   ['What is the check-in code?','Each booking has a four-digit code. Give it to the provider at your door; the visit cannot start without it.'],
   ['Can I reschedule or cancel?','Yes, from My bookings, until the provider has checked in.'],
   ['How are suggestions chosen?','They follow simple rules based on the breed in your pet\'s record. They are general guidance, not vet advice.'],
@@ -214,7 +258,7 @@ const sections = () => `
   <h2>How PawHome works</h2><div class="steps">${[['Choose a service','Pick from grooming, walking, sitting, training or a vet visit.'],['Pick a time','Choose your provider, date and slot. The price is fixed.'],['Share the code','The provider checks in with your code and sends live updates.']].map(([a,b],i)=>`<article><i>${i+1}</i><h3>${a}</h3><small>${b}</small></article>`).join('')}</div>
   <h2>All services</h2><div class="cards">${Object.entries(CATEGORIES).map(([c,n])=>`<article class="service">${pic(c,icon(c))}<div class="body"><b>${n}</b><br><small>${Object.values(SERVICES).filter(v=>v[3]===c).map(v=>v[0]).join(', ')}</small>
     <div class="row"><span>From <span class="price">₹${priceFrom(c)}</span></span><button class="alt" data-cat="${c}" data-jump aria-label="View ${n}">View</button></div></div></article>`).join('')}</div>
-  <h2>Meet the care team</h2><small>Sample profiles for the demo.</small>
+  <h2>Meet the care team</h2>
   <div class="team">${Object.entries(PROVIDERS).map(([id,[n,cats]])=>`<article><div class="avatar" aria-hidden="true">${n.replace('Dr. ','')[0]}</div><b>${n}</b><br><small>${cats.map(c=>CATEGORIES[c]).join(', ')}</small><br><span class="badge">${rating(id)}</span></article>`).join('')}</div>
   <h2>Questions</h2>${FAQ.map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}
   <div class="cta"><div><h2>Ready to book a visit?</h2><p>Add your pet once and book in a few taps.</p></div><button data-tab="My pets">Add your pet</button></div>`;
@@ -265,7 +309,7 @@ const views = {
     const steps = `<ol class="stepper">${['Pet','Caregiver and time','Confirm'].map((n,i)=>`<li class="${i<=draft.step?'on':''}"${i===draft.step?' aria-current="step"':''}>${i+1}. ${n}</li>`).join('')}</ol>`;
     const body = [
       () => `<h2>Who is this visit for?</h2><div class="choices">${db.pets.map(p=>radio('pet', p.name, `<b>${esc(p.name)}</b><small>${esc(p.breed || 'Breed not added')}</small>`, 'choice')).join('')}</div><article>${lines}</article>`,
-      () => `<h2>Choose a caregiver</h2><span class="badge">Background check: sample</span><div class="choices one">${who.map(p=>radio('provider', p, `<b>${PROVIDERS[p][0]}</b><small>${PROVIDERS[p][1].map(c=>CATEGORIES[c]).join(', ')} · ${rating(p)}</small>`, 'choice')).join('')}</div>
+      () => `<h2>Choose a caregiver</h2><div class="choices one">${who.map(p=>radio('provider', p, `<b>${PROVIDERS[p][0]}</b><small>${PROVIDERS[p][1].map(c=>CATEGORIES[c]).join(', ')} · ${rating(p)}</small>`, 'choice')).join('')}</div>
         <h2>Pick a day and time</h2><div class="chips days">${days.map(d=>radio('date', d, nice(d))).join('')}</div>
         <div class="chips">${SLOTS.map(t=>radio('time', t, t, 'chip', !free(db.bookings, draft.provider, draft.date, t))).join('')}</div>`,
       () => `<label>Address (flat, society)<input name="address" value="${esc(draft.address)}" required></label>
@@ -413,12 +457,12 @@ window.addEventListener('storage', () => { db = JSON.parse(localStorage.pawhome2
 document.getElementById('demo').onclick = () => {
   if (!confirm('Replace everything in this app with demo data?')) return;
   const day = n => stamp(new Date(Date.now() + n*864e5)).slice(0,10);
-  db = {cart:[], pets:[{share:true, referrals:['tick'], vetNotes:[{at:day(-20)+' 11:00', text:'Skin a little dry. Check for ticks after walks.'}], name:'Bruno', breed:'Dog, Labrador', vaccinated:day(-370), due:day(-5), vet:'Dr. Nair (sample)', notes:'Friendly. Scared of the dryer.'}],
+  db = {cart:[], pets:[{share:true, referrals:['tick'], vetNotes:[{at:day(-20)+' 11:00', text:'Skin a little dry. Check for ticks after walks.'}], name:'Bruno', breed:'Dog, Labrador', vaccinated:day(-370), due:day(-5), vet:'Dr. Nair', notes:'Friendly. Scared of the dryer.'}],
     bookings:[
-      {id:1, items:['walk30'], pet:'Bruno', provider:'asha', date:day(-3), time:'08:00', address:'A-101, Sample Society', code:'1111', status:'done',
+      {id:1, items:['walk30'], pet:'Bruno', provider:'asha', date:day(-3), time:'08:00', address:'A-101, Green Park Society', code:'1111', status:'done',
        updates:[{at:day(-3)+' 08:01', text:'Provider checked in.'},{at:day(-3)+' 08:20', text:'Bruno drank water and walked well.'},{at:day(-3)+' 08:31', text:'Visit finished.'}]},
-      {id:3, items:['consult'], pet:'Bruno', provider:'nair', date:day(2), time:'12:00', address:'A-101, Sample Society', code:'7350', status:'booked', updates:[]},
-      {id:2, items:['bath','nail','De-shedding brush'], pet:'Bruno', provider:'meera', date:day(1), time:'10:00', address:'A-101, Sample Society', code:'4821', status:'booked', updates:[]}]};
+      {id:3, items:['consult'], pet:'Bruno', provider:'nair', date:day(2), time:'12:00', address:'A-101, Green Park Society', code:'7350', status:'booked', updates:[]},
+      {id:2, items:['bath','nail','De-shedding brush'], pet:'Bruno', provider:'meera', date:day(1), time:'10:00', address:'A-101, Green Park Society', code:'4821', status:'booked', updates:[]}]};
   tab = 'Home'; cat = 'groom'; query = ''; document.getElementById('q').value = ''; msg = 'Demo data loaded.'; save(); render();
 };
 
