@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PawHome: pet care at home</title>
 <meta name="description" content="Grooming, walking, sitting, training and vet visits at your home, at fixed prices.">
 <meta name="theme-color" content="#4F39EF">
@@ -151,6 +151,19 @@
   @media (max-width:899px){.hero .pic{justify-self:center}}
   @media (max-width:600px){.logo{font-size:1.3rem} .catbar button{padding:16px 2px 12px}}
   @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  /* phones: full-width bar with 48px targets, shorter first screen */
+  @media (max-width:899px){
+    nav{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));transform:none;width:auto;max-width:none;padding:4px;gap:2px}
+    nav button{flex:1 1 0;min-width:0;min-height:48px;padding:4px 2px;font-size:.78rem;line-height:1.2;white-space:normal}
+    #role{min-height:44px} #q{min-height:44px}
+    footer{padding-bottom:112px} .cart{bottom:84px}
+    button,.btn,summary,select{min-height:44px}
+  }
+  @media (max-width:600px){
+    main{padding-top:16px}
+    .hero{gap:16px;padding-top:0} .hero h1{font-size:2.1rem;margin-bottom:10px} .hero p{font-size:1rem;margin-bottom:16px}
+    .hero .btn{padding:12px 24px} .hero .pic{max-width:230px}
+  }
 </style>
 <header>
   <button class="logo" data-tab="Home"><img src="logo.svg" alt="" width="38" height="35">PawHome</button>
